@@ -1,0 +1,246 @@
+/* Panel Layout - White Theme */
+.th-groups-panel {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-right: 1px solid #ececf1;
+    color: #18181b;
+}
+
+/* Create Group Button in Top Bar */
+.th-new-group-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #e9d5ff;
+    background: #f3e8ff;
+    color: #7c3aed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.th-new-group-btn:hover {
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    border-color: transparent;
+    color: #ffffff;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+/* Section Title & Search Area */
+.th-groups-header {
+    padding: 14px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid #f4f4f5;
+    background: #ffffff;
+}
+
+.th-groups-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.th-groups-title-row h3 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #71717a;
+}
+
+.th-groups-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #f3e8ff;
+    color: #7c3aed;
+}
+
+/* Search Bar */
+.th-groups-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.th-search-icon {
+    position: absolute;
+    left: 12px;
+    color: #a1a1aa;
+    pointer-events: none;
+}
+
+.th-groups-search input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border-radius: 10px;
+    border: 1px solid #e4e4e7;
+    background: #fafafa;
+    color: #18181b;
+    font-size: 13.5px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.th-groups-search input::placeholder {
+    color: #a1a1aa;
+}
+
+.th-groups-search input:focus {
+    background: #ffffff;
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+/* Scrollable Groups List */
+.th-groups-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #ffffff;
+}
+
+.th-groups-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.th-groups-list::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 99px;
+}
+
+/* Individual Group Card */
+.th-group-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #fafafa;
+    border: 1px solid #e4e4e7;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.th-group-card:hover {
+    background: #faf5ff;
+    border-color: #ddd6fe;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.06);
+}
+
+.th-group-card.active {
+    background: #f3e8ff;
+    border-color: #c084fc;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+}
+
+/* Group Avatar */
+.th-group-avatar {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.22);
+}
+
+/* Card Text Area */
+.th-group-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.th-group-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.th-group-top-row h4 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #18181b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Admin / Member Pill */
+.th-role-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.th-role-badge.admin {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.th-role-badge.member {
+    background: #f4f4f5;
+    color: #52525b;
+    border: 1px solid #e4e4e7;
+}
+
+/* Subtitle Row */
+.th-group-sub-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #71717a;
+}
+
+.th-dot {
+    color: #d4d4d8;
+}
+
+.th-member-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+/* Loading & Empty States */
+.th-groups-state {
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #71717a;
+    font-size: 13.5px;
+    text-align: center;
+    padding: 32px 16px;
+}

@@ -1,0 +1,233 @@
+/* =========================================
+   Aesthetic OTP Verification Styling
+   ========================================= */
+   * {
+       margin: 0;
+       padding: 0;
+       box-sizing: border-box;
+   }
+.otp-section {
+    animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
+    
+}
+
+.otp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(126, 34, 206, 0.08);
+}
+
+.otp-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 26px;
+}
+
+.otp-digit-input {
+    width: 48px;
+    height: 58px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #3b0764;
+    background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+    border: 2px solid #e9d5ff;
+    border-radius: 14px;
+    outline: none;
+    box-shadow: 0 4px 10px rgba(88, 28, 135, 0.04);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Jab user box par hover kare */
+.otp-digit-input:hover {
+    border-color: #c084fc;
+}
+
+/* Jab user kisi box mein type kar raha ho */
+.otp-digit-input:focus {
+    border-color: #7e22ce;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.16), 0 8px 16px rgba(88, 28, 135, 0.1);
+    transform: translateY(-3px) scale(1.04);
+}
+
+/* Jab box mein digit likha ja chuka ho */
+.otp-digit-input:not(:placeholder-shown) {
+    border-color: #9333ea;
+    background: #faf5ff;
+}
+
+.otp-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.back-link-btn {
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    color: #6b21a8;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.back-link-btn:hover {
+    background: #f3e8ff;
+    border-color: #c084fc;
+    transform: translateX(-2px);
+}
+
+@keyframes slideUpFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile Responsive Adjustment */
+@media (max-width: 420px) {
+    .otp-boxes {
+        gap: 6px;
+    }
+
+    .otp-digit-input {
+        width: 40px;
+        height: 50px;
+        font-size: 20px;
+        border-radius: 10px;
+    }
+}
+.not-found-wrapper {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(135deg, #faf5ff 0%, #e9d5ff 50%, #c084fc 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.not-found-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid #e9d5ff;
+    border-radius: 28px;
+    padding: 40px 32px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(88, 28, 135, 0.16);
+    animation: fadePop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nf-logo-ring {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 18px;
+    padding: 6px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #f3e8ff, #d8b4fe);
+    box-shadow: 0 10px 25px rgba(126, 34, 206, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nf-logo {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.nf-badge {
+    display: inline-block;
+    background: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #d8b4fe;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.nf-code {
+    margin: 0;
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, #4c1d95 0%, #9333ea 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nf-title {
+    margin: 10px 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #3b0764;
+}
+
+.nf-desc {
+    margin: 0 0 28px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #6b7280;
+}
+
+.nf-home-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #6b21a8 0%, #9333ea 100%);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 14px;
+    box-shadow: 0 10px 22px rgba(126, 34, 206, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+.nf-home-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(126, 34, 206, 0.35);
+}
+
+@keyframes fadePop {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}

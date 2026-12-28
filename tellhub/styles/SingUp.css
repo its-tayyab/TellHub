@@ -1,0 +1,329 @@
+/* styles/SingUp.css */
+@import url('https://googleapis.com');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: #faf8ff;
+}
+
+/* Left Half: Soft Lavender Gradient */
+.cartoon {
+    width: 50%;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #f3e8ff 0%, #e9d5ff 50%, #d8b4fe 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.mascot-glow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.image {
+    width: 270px;
+    height: 270px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.cartoon h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #3b0764;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+}
+
+.cartoon p {
+    font-size: 15px;
+    color: #581c87;
+    max-width: 320px;
+    line-height: 1.5;
+}
+
+/* Right Half: Form Section */
+.form-section {
+    width: 50%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: #ffffff;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 32px;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid #f3e8ff;
+    box-shadow: 0 20px 40px -15px rgba(126, 34, 206, 0.08);
+}
+
+/* Top Pill Toggle Switcher */
+.tab-switcher {
+    display: flex;
+    background: #f3e8ff;
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #6b21a8;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.tab-btn.active {
+    background: #ffffff;
+    color: #3b0764;
+    box-shadow: 0 4px 12px rgba(107, 33, 168, 0.12);
+}
+
+.card-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.auth-card h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 13.5px;
+    color: #6b7280;
+}
+
+/* Form Inputs */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+
+.input-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #e5e7eb;
+    background: #fafafa;
+    font-size: 14px;
+    color: #111827;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+    border-color: #9333ea;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.1);
+}
+
+.forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+}
+
+.forgot-link {
+    font-size: 12.5px;
+    color: #7e22ce;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+/* Primary Lavender Button */
+.primary-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 20px -6px rgba(147, 51, 234, 0.45);
+}
+.label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.label-row label {
+    margin-bottom: 0;
+}
+
+.forgot-link-modern {
+    background: transparent;
+    border: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #7c3aed;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.forgot-link-modern:hover {
+    background: #f3e8ff;
+    color: #5b21b6;
+}
+
+.primary-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -6px rgba(147, 51, 234, 0.6);
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 20px 0;
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.divider span {
+    padding: 0 12px;
+}
+
+/* Google Button */
+.google-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px solid #e5e7eb;
+    background: #ffffff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.google-btn:hover {
+    background: #faf5ff;
+    border-color: #d8b4fe;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .cartoon,
+    .form-section {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .cartoon {
+        padding: 40px 20px;
+    }
+
+    .image {
+        width: 180px;
+        height: 180px;
+    }
+}
+/* styles/SingUp.css */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-body), sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.cartoon h2,
+.auth-card h1 {
+    font-family: var(--font-heading), sans-serif;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+}
+
+.tab-btn,
+.primary-btn,
+.google-btn {
+    font-family: var(--font-body), sans-serif;
+    letter-spacing: 0.01em;
+}
