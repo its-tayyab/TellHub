@@ -6,7 +6,7 @@ import Forget from "./Components/Forget";
 import Otp from "./Components/Otp"; // 1. Otp component import karein
 
 export default function Condition({ onGoogleSignIn }) {
-    const [show, setShow] = useState("SignInfrom");
+    const [show, setShow] = useState("SignUp");
     const [userEmail, setUserEmail] = useState(""); // 2. Email save karne ke liye state
     useEffect(() => {
         const titles = {
