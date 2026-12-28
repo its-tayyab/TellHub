@@ -21,7 +21,7 @@ const User =
 
 const io = new Server(httpServer, {
     cors: {
-        origin: "https://ste-sequence-months-cement.trycloudflare.com",
+        origin: process.env.CORS_ORIGIN?.split(",").map((o) => o.trim()),
         methods: ["GET", "POST"],
     },
 });
@@ -134,6 +134,8 @@ io.on("connection", (socket) => {
     });
 });
 
-httpServer.listen(4000, () => {
-    console.log("Socket Server chal raha hai: http://localhost:4000");
+const PORT = process.env.PORT || 4000;
+
+httpServer.listen(PORT, () => {
+    console.log(`Socket Server chal raha hai: port ${PORT}`);
 });
