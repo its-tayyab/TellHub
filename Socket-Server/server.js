@@ -9,9 +9,21 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
-// 1. MongoDB Connection
+// Health Check Route (Hostless/Render deployment ke liye zaroori)
+app.get("/", (req, res) => {
+    res.status(200).send("TellHub Socket Server is running!");
+});
+
+// 1. MongoDB Connection (.env se)
+const MONGO_URI = process.env.MONGO_URI;
+
+if (!MONGO_URI) {
+    console.error("ERROR: MONGO_URI environment variable missing hai!");
+    process.exit(1);
+}
+
 mongoose
-    .connect('mongodb+srv://tayyabdeveloper165_db_user:12345678tab@cluster0.pajrjea.mongodb.net/TellHub')
+    .connect(MONGO_URI)
     .then(() => console.log("Socket Server connected to MongoDB"))
     .catch((err) => console.error("MongoDB connection error:", err));
 
@@ -21,7 +33,7 @@ const User =
 
 const io = new Server(httpServer, {
     cors: {
-        origin: 'https://tellhub.vercel.app',
+        origin: process.env.CLIENT_URL || "https://tellhub.vercel.app",
         methods: ["GET", "POST"],
     },
 });
