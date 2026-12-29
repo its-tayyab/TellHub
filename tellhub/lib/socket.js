@@ -4,7 +4,15 @@ const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:4000"
 
 export const socket = io(SOCKET_URL, {
     autoConnect: false,
-    transports: ["websocket"],
+    transports: ["polling", "websocket"], // Hostless proxy ke liye polling pehle zaroori hai
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 2000,
+});
+
+// Debugging ke liye exact error console mein dikhayein
+socket.on("connect_error", (err) => {
+    console.error("Socket Connection Error:", err.message);
 });
 
 // 1. Browser Notification ki permission lene ka function
@@ -15,7 +23,6 @@ export function requestNotificationPermission() {
     }
 }
 
-// Page par pehle click par browser notification permission ensure karna
 if (typeof window !== "undefined") {
     window.addEventListener("click", requestNotificationPermission, { once: true });
 }
