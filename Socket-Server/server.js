@@ -9,7 +9,7 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
-// Health Check Route (Hostless/Render deployment ke liye zaroori)
+// Health Check Route (Hostless / Render ke liye zaroori)
 app.get("/", (req, res) => {
     res.status(200).send("TellHub Socket Server is running!");
 });
@@ -31,11 +31,24 @@ const User =
     mongoose.models.User ||
     mongoose.model("User", new mongoose.Schema({}, { strict: false }), "Users");
 
+// Allowed Origins list
+const allowedOrigins = [
+    "https://tell-hub-icty.vercel.app",
+    "https://tell-hub-eight.vercel.app",
+    "http://localhost:3000",
+];
+
+if (process.env.CLIENT_URL) {
+    allowedOrigins.push(process.env.CLIENT_URL.replace(/\/$/, ""));
+}
+
 const io = new Server(httpServer, {
     cors: {
-        origin: process.env.CLIENT_URL || "https://tellhub.vercel.app",
+        origin: allowedOrigins,
         methods: ["GET", "POST"],
+        credentials: true,
     },
+    allowEIO3: true,
 });
 
 // Online users ke emails store karne ke liye
