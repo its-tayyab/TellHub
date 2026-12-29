@@ -5,27 +5,29 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-body), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 .container {
     display: flex;
-    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     background: #faf8ff;
+    overflow-x: hidden;
 }
 
 /* Left Half: Soft Lavender Gradient */
 .cartoon {
     width: 50%;
-    min-height: 100vh;
+    min-height: 100dvh;
     background: linear-gradient(145deg, #f3e8ff 0%, #e9d5ff 50%, #d8b4fe 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 40px;
+    padding: 40px 32px;
 }
 
 .mascot-glow {
@@ -38,13 +40,13 @@
 .image {
     width: 270px;
     height: 270px;
+    max-width: 100%;
     object-fit: contain;
     mix-blend-mode: multiply;
     animation: float 4s ease-in-out infinite;
 }
 
 @keyframes float {
-
     0%,
     100% {
         transform: translateY(0px);
@@ -56,28 +58,29 @@
 }
 
 .cartoon h2 {
+    font-family: var(--font-heading), 'Plus Jakarta Sans', sans-serif;
     font-size: 30px;
     font-weight: 700;
     color: #3b0764;
     margin-bottom: 10px;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.03em;
 }
 
 .cartoon p {
     font-size: 15px;
     color: #581c87;
-    max-width: 320px;
-    line-height: 1.5;
+    max-width: 340px;
+    line-height: 1.55;
 }
 
 /* Right Half: Form Section */
 .form-section {
     width: 50%;
-    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 24px;
+    padding: 28px 24px;
     background: #ffffff;
 }
 
@@ -107,10 +110,13 @@
     border-radius: 10px;
     background: transparent;
     color: #6b21a8;
+    font-family: var(--font-body), 'Plus Jakarta Sans', sans-serif;
     font-size: 14px;
     font-weight: 600;
+    letter-spacing: 0.01em;
     cursor: pointer;
     transition: all 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .tab-btn.active {
@@ -125,15 +131,18 @@
 }
 
 .auth-card h1 {
+    font-family: var(--font-heading), 'Plus Jakarta Sans', sans-serif;
     font-size: 24px;
     font-weight: 700;
     color: #1f2937;
     margin-bottom: 6px;
+    letter-spacing: -0.03em;
 }
 
 .subtitle {
     font-size: 13.5px;
     color: #6b7280;
+    line-height: 1.45;
 }
 
 /* Form Inputs */
@@ -191,25 +200,12 @@
     text-decoration: underline;
 }
 
-/* Primary Lavender Button */
-.primary-btn {
-    width: 100%;
-    padding: 13px;
-    border-radius: 12px;
-    border: none;
-    background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
-    box-shadow: 0 8px 20px -6px rgba(147, 51, 234, 0.45);
-}
 .label-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 2px;
 }
 
 .label-row label {
@@ -226,6 +222,7 @@
     color: #7c3aed;
     cursor: pointer;
     transition: all 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .forgot-link-modern:hover {
@@ -233,9 +230,32 @@
     color: #5b21b6;
 }
 
+/* Primary Lavender Button */
+.primary-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+    color: #ffffff;
+    font-family: var(--font-body), 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 20px -6px rgba(147, 51, 234, 0.45);
+    -webkit-tap-highlight-color: transparent;
+}
+
 .primary-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 10px 24px -6px rgba(147, 51, 234, 0.6);
+}
+
+.primary-btn:active {
+    transform: translateY(0);
 }
 
 /* Divider */
@@ -264,6 +284,7 @@
 /* Google Button */
 .google-btn {
     width: 100%;
+    min-height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -273,21 +294,46 @@
     border: 1.5px solid #e5e7eb;
     background: #ffffff;
     color: #374151;
+    font-family: var(--font-body), 'Plus Jakarta Sans', sans-serif;
     font-size: 14px;
     font-weight: 600;
+    letter-spacing: 0.01em;
     cursor: pointer;
     transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.google-btn:hover {
+.google-btn:hover,
+.google-btn:active {
     background: #faf5ff;
     border-color: #d8b4fe;
+}
+
+/* Tablet Breakpoint */
+@media (max-width: 900px) {
+    .cartoon {
+        padding: 32px 24px;
+    }
+
+    .image {
+        width: 220px;
+        height: 220px;
+    }
+
+    .cartoon h2 {
+        font-size: 26px;
+    }
+
+    .auth-card {
+        padding: 28px 24px;
+    }
 }
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .container {
         flex-direction: column;
+        background: #ffffff;
     }
 
     .cartoon,
@@ -297,33 +343,96 @@
     }
 
     .cartoon {
-        padding: 40px 20px;
+        padding: 32px 20px 28px;
+        border-bottom-left-radius: 28px;
+        border-bottom-right-radius: 28px;
+    }
+
+    .mascot-glow {
+        margin-bottom: 12px;
     }
 
     .image {
-        width: 180px;
-        height: 180px;
+        width: 160px;
+        height: 160px;
+    }
+
+    .cartoon h2 {
+        font-size: 23px;
+        margin-bottom: 6px;
+    }
+
+    .cartoon p {
+        font-size: 13.5px;
+        max-width: 300px;
+    }
+
+    .form-section {
+        padding: 20px 16px 32px;
+        align-items: flex-start;
+    }
+
+    .auth-card {
+        max-width: 440px;
+        padding: 24px 20px;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px -10px rgba(126, 34, 206, 0.08);
+    }
+
+    .input-group input {
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
     }
 }
-/* styles/SingUp.css */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: var(--font-body), sans-serif;
-    -webkit-font-smoothing: antialiased;
+
+/* Small Mobile Phones */
+@media (max-width: 420px) {
+    .cartoon {
+        padding: 24px 16px 22px;
+        border-bottom-left-radius: 22px;
+        border-bottom-right-radius: 22px;
+    }
+
+    .image {
+        width: 130px;
+        height: 130px;
+    }
+
+    .cartoon h2 {
+        font-size: 20px;
+    }
+
+    .cartoon p {
+        font-size: 13px;
+    }
+
+    .form-section {
+        padding: 16px 12px 28px;
+    }
+
+    .auth-card {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .tab-switcher {
+        margin-bottom: 18px;
+    }
+
+    .tab-btn {
+        padding: 9px 8px;
+        font-size: 13.5px;
+    }
+
+    .auth-card h1 {
+        font-size: 21px;
+    }
+
+    .auth-form {
+        gap: 13px;
+    }
+
+    .divider {
+        margin: 16px 0;
+    }
 }
 
-.cartoon h2,
-.auth-card h1 {
-    font-family: var(--font-heading), sans-serif;
-    letter-spacing: -0.03em;
-    font-weight: 700;
-}
-
-.tab-btn,
-.primary-btn,
-.google-btn {
-    font-family: var(--font-body), sans-serif;
-    letter-spacing: 0.01em;
-}
