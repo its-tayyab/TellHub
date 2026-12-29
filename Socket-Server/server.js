@@ -11,7 +11,7 @@ const httpServer = createServer(app);
 
 // 1. MongoDB Connection
 mongoose
-    .connect(process.env.MONGODB_URI)
+    .connect(process.env.MONGODB_URI, { dbName: "TellHub" })
     .then(() => console.log("Socket Server connected to MongoDB"))
     .catch((err) => console.error("MongoDB connection error:", err));
 
