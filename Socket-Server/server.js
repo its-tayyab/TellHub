@@ -11,7 +11,7 @@ const httpServer = createServer(app);
 
 // 1. MongoDB Connection
 mongoose
-    .connect(process.env.MONGODB_URI)
+    .connect('mongodb+srv://tayyabdeveloper165_db_user:12345678tab@cluster0.pajrjea.mongodb.net/TellHub')
     .then(() => console.log("Socket Server connected to MongoDB"))
     .catch((err) => console.error("MongoDB connection error:", err));
 
@@ -21,7 +21,7 @@ const User =
 
 const io = new Server(httpServer, {
     cors: {
-        origin: process.env.CORS_ORIGIN?.split(",").map((o) => o.trim()),
+        origin: 'https://tellhub.vercel.app',
         methods: ["GET", "POST"],
     },
 });
