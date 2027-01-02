@@ -34,7 +34,6 @@ export default function WindowChat({
     const [loadingMsgs, setLoadingMsgs] = useState(false);
     const [isChaterOnline, setIsChaterOnline] = useState(false);
 
-    // 1. Socket Connection
     useEffect(() => {
         connectSocket(myEmail, sessionKey);
         return () => {
@@ -42,7 +41,6 @@ export default function WindowChat({
         };
     }, [myEmail, sessionKey]);
 
-    // 2. Real-time Message, Browser Notification & Live Online Status
     useEffect(() => {
         const chaterEmail =
             typeof currentWindow === "object"
@@ -73,7 +71,6 @@ export default function WindowChat({
         }
     }, [currentWindow, setCurrentWindow]);
 
-    // 3. Chat open hone par Contact Check aur Old Messages Load karna
     useEffect(() => {
         if (!currentWindow || typeof currentWindow !== "object" || !currentWindow.chaterEmail) {
             return;
@@ -112,7 +109,6 @@ export default function WindowChat({
         initChat();
     }, [currentWindow, myEmail, sessionKey]);
 
-    // 4. Message Send (DB Save -> Ringtone -> Socket Emit -> Sidebar Update)
     async function handleSend(cleanText) {
         if (!cleanText || typeof currentWindow !== "object") return;
 
@@ -136,9 +132,11 @@ export default function WindowChat({
         }
     }
 
-    if (!currentWindow || currentWindow === "menu") {
-        return (
-            <div className="window-chat">
+    const isMenu = !currentWindow || currentWindow === "menu";
+
+    return (
+        <div className="window-chat">
+            {isMenu ? (
                 <div className="th-menu-box">
                     <div className="th-menu-logo">
                         <MessageSquare size={30} />
@@ -168,44 +166,40 @@ export default function WindowChat({
                         <span>End-to-end private messaging</span>
                     </div>
                 </div>
-                <SimpleVoiceCall
-                    myEmail={myEmail}
-                    myName={myName}
-                    callTo={callTo}
-                    onClose={() => setCallTo(null)}
-                />
-            </div>
-        );
-    }
-
-    return (
-        <div className="window-chat">
-            <ChatHeader
-                chaterName={currentWindow.chaterName}
-                chaterEmail={currentWindow.chaterEmail}
-                isOnline={isChaterOnline}
-                onBack={() => setCurrentWindow("menu")}
-                onClearChat={() => setMessages([])}
-                onCall={() => setCallTo({ email: currentWindow.chaterEmail, name: currentWindow.chaterName })}
-
-            />
-
-            {loadingMsgs ? (
-                <div style={{ margin: "auto", color: "#71717a", fontSize: 14 }}>
-                    Loading messages...
-                </div>
             ) : (
-                <ChatMessages messages={messages} myEmail={myEmail} />
+                <>
+                    <ChatHeader
+                        chaterName={currentWindow.chaterName}
+                        chaterEmail={currentWindow.chaterEmail}
+                        isOnline={isChaterOnline}
+                        onBack={() => setCurrentWindow("menu")}
+                        onClearChat={() => setMessages([])}
+                        onCall={() =>
+                            setCallTo({
+                                email: currentWindow.chaterEmail,
+                                name: currentWindow.chaterName,
+                            })
+                        }
+                    />
+
+                    {loadingMsgs ? (
+                        <div style={{ margin: "auto", color: "#71717a", fontSize: 14 }}>
+                            Loading messages...
+                        </div>
+                    ) : (
+                        <ChatMessages messages={messages} myEmail={myEmail} />
+                    )}
+
+                    <ChatInput onSend={handleSend} />
+                </>
             )}
 
-            <ChatInput onSend={handleSend} />
             <SimpleVoiceCall
                 myEmail={myEmail}
                 myName={myName}
                 callTo={callTo}
                 onClose={() => setCallTo(null)}
             />
-
         </div>
     );
 }
