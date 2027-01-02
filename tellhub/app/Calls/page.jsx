@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import SlidBar from "@/Components/SlidBar";
 import { RenderUserCalls } from "@/actions/CallRender";
-import "@/styles/Calls.css";
+import "@/styles/AddContact.css";
+
 
 export default function CallsPage() {
     const [session, setSession] = useState({
