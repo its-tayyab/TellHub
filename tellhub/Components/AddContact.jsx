@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Mail, Plus, UserPlus, Users, X } from "lucide-react";
 import { showAlert } from "@/lib/alert";
 import { AddContact as addContactAction } from "@/app/AddContact/actionAdd";
+import "@styles/AddContact.css"
 
 export default function AddContact({
     isOpen,
