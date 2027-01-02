@@ -21,23 +21,6 @@ const PEER_CONFIG = {
     },
 };
 
-function getFriendlyMicError(err) {
-    const name = err?.name || "";
-    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-        return "Mic permission denied. Browser site settings mein mic allow karo.";
-    }
-    if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-        return "Is device par koi microphone nahi mila.";
-    }
-    if (name === "NotReadableError" || name === "TrackStartError") {
-        return "Mic kisi aur app ne busy kiya hua hai.";
-    }
-    if (name === "SecurityError") {
-        return "Mobile mic ke liye HTTPS ya localhost zaroori hai.";
-    }
-    return err?.message || "Mic access fail ho gaya.";
-}
-
 export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
     const [status, setStatus] = useState("idle");
     const [peerInfo, setPeerInfo] = useState(null);
@@ -55,6 +38,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
     const peerInfoRef = useRef(null);
     const closingRef = useRef(false);
     const savedLogRef = useRef(false);
+    const lastCallEmailRef = useRef("");
 
     useEffect(() => {
         peerInfoRef.current = peerInfo;
@@ -96,10 +80,16 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         if (closingRef.current) return;
         closingRef.current = true;
 
-        stopCallRingtone();
+        try {
+            stopCallRingtone();
+        } catch {}
 
         if (streamRef.current) {
-            streamRef.current.getTracks().forEach((t) => t.stop());
+            streamRef.current.getTracks().forEach((t) => {
+                try {
+                    t.stop();
+                } catch {}
+            });
             streamRef.current = null;
         }
 
@@ -121,97 +111,95 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         connectedRef.current = false;
         peerInfoRef.current = null;
         savedLogRef.current = false;
+        lastCallEmailRef.current = "";
 
         setSeconds(0);
         setMuted(false);
         setNeedsAudioTap(false);
         setStatus("idle");
         setPeerInfo(null);
-        onClose?.();
+
+        try {
+            onClose?.();
+        } catch {}
 
         setTimeout(() => {
             closingRef.current = false;
         }, 200);
     }, [onClose]);
 
-    const requestMicStream = useCallback(async () => {
-        const nav = typeof window !== "undefined" ? window.navigator : null;
-        const isLocal =
-            typeof window !== "undefined" &&
-            (window.location.hostname === "localhost" ||
-                window.location.hostname === "127.0.0.1");
-
-        if (typeof window !== "undefined" && !window.isSecureContext && !isLocal) {
-            throw new Error("Mobile mic ke liye HTTPS ya localhost zaroori hai.");
+    async function getMicStreamSafe() {
+        if (typeof window === "undefined") {
+            throw new Error("SSR: window unavailable");
         }
 
-        const getUserMediaFn =
-            nav?.mediaDevices?.getUserMedia?.bind(nav.mediaDevices) ||
-            nav?.getUserMedia?.bind(nav) ||
-            nav?.webkitGetUserMedia?.bind(nav);
-
-        if (!getUserMediaFn) {
-            throw new Error("Is browser mein microphone API available nahi hai.");
+        const host = window.location.hostname;
+        const isLocal = host === "localhost" || host === "127.0.0.1";
+        if (!window.isSecureContext && !isLocal) {
+            throw new Error("HTTP block: mobile par HTTPS ya localhost zaroori hai");
         }
 
-        const constraints = {
+        const mediaDevices = window.navigator && window.navigator.mediaDevices;
+        if (!mediaDevices || typeof mediaDevices.getUserMedia !== "function") {
+            throw new Error("getUserMedia unavailable is browser par");
+        }
+
+        return await mediaDevices.getUserMedia({
             audio: {
                 echoCancellation: true,
                 noiseSuppression: true,
                 autoGainControl: true,
             },
             video: false,
-        };
-
-        if (nav?.mediaDevices?.getUserMedia) {
-            return nav.mediaDevices.getUserMedia(constraints);
-        }
-
-        return new Promise((resolve, reject) => {
-            getUserMediaFn({ audio: true, video: false }, resolve, reject);
         });
-    }, []);
+    }
+
+    const callEmail = callTo?.email ? callTo.email.toLowerCase().trim() : "";
+    const callName = callTo?.name || callEmail;
 
     useEffect(() => {
-        if (!callTo?.email) return;
+        if (!callEmail) return;
+        if (lastCallEmailRef.current === callEmail && peerRef.current) return;
+        lastCallEmailRef.current = callEmail;
 
         let cancelled = false;
         closingRef.current = false;
         savedLogRef.current = false;
 
         async function startOutgoingCall() {
-            const targetEmail = callTo.email.toLowerCase().trim();
-            const targetName = callTo.name || targetEmail;
-
             const info = {
-                email: targetEmail,
-                name: targetName,
+                email: callEmail,
+                name: callName,
                 role: "caller",
             };
             peerInfoRef.current = info;
             setPeerInfo(info);
             setIsPeerOnline(true);
             setStatus("calling");
-            startCallRingtone();
 
             try {
-                const localStream = await requestMicStream();
+                startCallRingtone();
+            } catch {}
+
+            try {
+                const localStream = await getMicStreamSafe();
                 if (cancelled) {
                     localStream.getTracks().forEach((t) => t.stop());
                     return;
                 }
                 streamRef.current = localStream;
 
-                const { default: Peer } = await import("peerjs");
+                const peerModule = await import("peerjs");
+                const PeerClass = peerModule.default || peerModule.Peer;
                 if (cancelled) return;
 
-                const peer = new Peer(undefined, PEER_CONFIG);
+                const peer = new PeerClass(undefined, PEER_CONFIG);
                 peerRef.current = peer;
 
                 peer.on("open", (myPeerId) => {
                     if (cancelled) return;
                     socket.emit("voice_call", {
-                        toEmail: targetEmail,
+                        toEmail: callEmail,
                         callerName: myName,
                         callerEmail: myEmail,
                         peerId: myPeerId,
@@ -220,7 +208,9 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
 
                 peer.on("call", (incomingCall) => {
                     if (cancelled || !streamRef.current) return;
-                    stopCallRingtone();
+                    try {
+                        stopCallRingtone();
+                    } catch {}
                     incomingCall.answer(streamRef.current);
                     callRef.current = incomingCall;
                     setStatus("connected");
@@ -233,11 +223,11 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                 });
 
                 peer.on("error", (err) => {
-                    console.error("PeerJS caller error:", err);
+                    showAlert(`Peer error: ${err?.type || err?.message || "unknown"}`);
                 });
             } catch (err) {
-                console.error("Mic Error:", err);
-                showAlert(getFriendlyMicError(err));
+                const label = `${err?.name || "Error"}: ${err?.message || "Mic failed"}`;
+                showAlert(label);
                 stopEverything();
             }
         }
@@ -247,7 +237,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         return () => {
             cancelled = true;
         };
-    }, [callTo, myEmail, myName, requestMicStream, attachRemoteStream, stopEverything]);
+    }, [callEmail, callName, myEmail, myName, attachRemoteStream, stopEverything]);
 
     useEffect(() => {
         const onIncoming = ({ fromEmail, callerName, peerId }) => {
@@ -263,24 +253,31 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             setPeerInfo(info);
             setIsPeerOnline(true);
             setStatus("incoming");
-            startCallRingtone();
-            showCallBrowserNotification(callerName, fromEmail);
+
+            try {
+                startCallRingtone();
+                showCallBrowserNotification(callerName, fromEmail);
+            } catch {}
         };
 
         const onOffline = async () => {
-            stopCallRingtone();
+            try {
+                stopCallRingtone();
+            } catch {}
             setIsPeerOnline(false);
             setStatus("offline");
 
-            if (callTo?.email && myEmail && !savedLogRef.current) {
+            if (callEmail && myEmail && !savedLogRef.current) {
                 savedLogRef.current = true;
-                await SaveCallLog({
-                    callerEmail: myEmail,
-                    callerName: myName,
-                    receiverEmail: callTo.email,
-                    receiverName: callTo.name || callTo.email,
-                    duration: "Offline / Missed",
-                });
+                try {
+                    await SaveCallLog({
+                        callerEmail: myEmail,
+                        callerName: myName,
+                        receiverEmail: callEmail,
+                        receiverName: callName,
+                        duration: "Offline / Missed",
+                    });
+                } catch {}
             }
 
             setTimeout(() => {
@@ -289,7 +286,9 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         };
 
         const onEnded = () => {
-            showAlert("Call ended");
+            try {
+                showAlert("Call ended");
+            } catch {}
             stopEverything();
         };
 
@@ -320,19 +319,23 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             socket.off("user_offline", onUserOffline);
             socket.off("user_online", onUserOnline);
         };
-    }, [callTo, myEmail, myName, stopEverything]);
+    }, [callEmail, callName, myEmail, myName, stopEverything]);
 
     async function acceptCall() {
         const currentPeer = peerInfoRef.current;
         if (!currentPeer?.peerId) return;
 
         try {
-            stopCallRingtone();
-            const stream = await requestMicStream();
+            try {
+                stopCallRingtone();
+            } catch {}
+
+            const stream = await getMicStreamSafe();
             streamRef.current = stream;
 
-            const { default: Peer } = await import("peerjs");
-            const peer = new Peer(undefined, PEER_CONFIG);
+            const peerModule = await import("peerjs");
+            const PeerClass = peerModule.default || peerModule.Peer;
+            const peer = new PeerClass(undefined, PEER_CONFIG);
             peerRef.current = peer;
 
             peer.on("open", () => {
@@ -348,18 +351,21 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             });
 
             peer.on("error", (err) => {
-                console.error("PeerJS receiver error:", err);
+                showAlert(`Peer error: ${err?.type || err?.message || "unknown"}`);
                 stopEverything();
             });
         } catch (err) {
-            console.error("Accept Call Error:", err);
-            showAlert(getFriendlyMicError(err));
+            const label = `${err?.name || "Error"}: ${err?.message || "Accept failed"}`;
+            showAlert(label);
             stopEverything();
         }
     }
 
     async function endCall() {
-        stopCallRingtone();
+        try {
+            stopCallRingtone();
+        } catch {}
+
         const currentPeer = peerInfoRef.current;
 
         if (currentPeer?.email) {
@@ -372,13 +378,15 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             const isCaller = currentPeer.role === "caller";
             if (myEmail && !savedLogRef.current) {
                 savedLogRef.current = true;
-                await SaveCallLog({
-                    callerEmail: isCaller ? myEmail : currentPeer.email,
-                    callerName: isCaller ? myName : currentPeer.name,
-                    receiverEmail: isCaller ? currentPeer.email : myEmail,
-                    receiverName: isCaller ? currentPeer.name : myName,
-                    duration: durationStr,
-                });
+                try {
+                    await SaveCallLog({
+                        callerEmail: isCaller ? myEmail : currentPeer.email,
+                        callerName: isCaller ? myName : currentPeer.name,
+                        receiverEmail: isCaller ? currentPeer.email : myEmail,
+                        receiverName: isCaller ? currentPeer.name : myName,
+                        duration: durationStr,
+                    });
+                } catch {}
             }
         }
         stopEverything();
