@@ -10,6 +10,7 @@ import {
 } from "@/lib/socket";
 import { SaveCallLog } from "@/actions/SaveCallLog";
 import { showAlert } from "@/lib/alert";
+import "@styles/TellHubChat.css";
 
 export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
     // status: "idle" | "calling" | "incoming" | "connected" | "offline"
