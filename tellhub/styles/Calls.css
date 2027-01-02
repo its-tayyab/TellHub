@@ -1,4 +1,11 @@
 /* styles/Calls.css */
+.th-calls-dashboard,
+.th-calls-dashboard *,
+.th-calls-dashboard *::before,
+.th-calls-dashboard *::after {
+    box-sizing: border-box;
+}
+
 .th-calls-dashboard {
     width: 100%;
     height: 100dvh;
@@ -19,6 +26,8 @@
 .th-calls-center-stage {
     width: 100%;
     height: 100%;
+    min-height: 0;
+    min-width: 0;
     padding: 28px 24px;
     display: flex;
     justify-content: center;
@@ -31,6 +40,7 @@
     max-width: 720px;
     height: fit-content;
     max-height: calc(100dvh - 56px);
+    min-height: 0;
     background: #ffffff;
     border: 1px solid #ececf1;
     border-radius: 22px;
@@ -113,6 +123,7 @@
     border: none;
     background: transparent;
     width: 100%;
+    min-width: 0;
     outline: none;
     font-size: 13.5px;
     color: #18181b;
@@ -148,6 +159,7 @@
     background: #fafafa;
     border: 1px solid #ececf1;
     transition: all 0.15s ease;
+    min-width: 0;
 }
 
 .th-call-item:hover {
@@ -208,6 +220,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .th-call-details-row {
@@ -259,6 +272,7 @@
     justify-content: center;
     cursor: pointer;
     transition: 0.15s ease;
+    flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
 }
 
@@ -323,15 +337,15 @@
     .th-calls-dashboard,
     .th-calls-dashboard.is-collapsed {
         grid-template-columns: 1fr;
-        grid-template-rows: 64px minmax(0, 1fr);
+        grid-template-rows: 60px minmax(0, 1fr);
     }
 
     .th-calls-center-stage {
-        padding: 12px;
+        padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     }
 
     .th-calls-center-box {
-        max-height: calc(100dvh - 88px);
+        max-height: 100%;
         padding: 14px;
         border-radius: 16px;
         gap: 12px;
@@ -353,7 +367,8 @@
 /* Small Mobile Phones */
 @media (max-width: 420px) {
     .th-calls-header {
-        align-items: flex-start;
+        align-items: center;
+        gap: 8px;
     }
 
     .th-calls-badge-icon {
@@ -401,12 +416,17 @@
     }
 
     .th-call-email {
-        max-width: 165px;
+        width: 100%;
         font-size: 11px;
     }
 
     .th-call-details-row {
         font-size: 11px;
         gap: 4px;
+    }
+
+    .th-mini-dial-btn {
+        width: 34px;
+        height: 34px;
     }
 }
