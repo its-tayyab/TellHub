@@ -23,6 +23,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 4px;
+    min-width: 0;
 }
 
 .th-sidebar.is-collapsed .th-brand {
@@ -54,6 +55,7 @@
     color: #18181b;
     margin-right: auto;
     margin-left: 10px;
+    white-space: nowrap;
 }
 
 .th-toggle {
@@ -106,6 +108,7 @@
     transition: 0.15s ease;
     text-align: left;
     outline: none;
+    box-sizing: border-box;
 }
 
 .th-sidebar.is-collapsed .th-nav-item {
@@ -130,29 +133,92 @@
     white-space: nowrap;
 }
 
+/* Tablet */
+@media (max-width: 900px) {
+    .th-sidebar {
+        padding: 16px 8px;
+        gap: 18px;
+    }
+
+    .th-brand-name {
+        font-size: 16px;
+        margin-left: 8px;
+    }
+}
+
 /* Mobile Responsive Bar */
 @media (max-width: 650px) {
-    .th-sidebar {
-        height: 64px;
-        padding: 0 14px;
+    .th-sidebar,
+    .th-sidebar.is-collapsed {
+        width: 100%;
+        height: 60px;
+        padding: 0 12px;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
         border-right: none;
         border-bottom: 1px solid #ececf1;
+    }
+
+    .th-brand,
+    .th-sidebar.is-collapsed .th-brand {
+        width: auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .th-brand-name {
+        font-size: 16px;
+        margin: 0;
     }
 
     .th-toggle {
         display: none;
     }
 
-    .th-navigation {
-        flex-direction: row;
-        gap: 2px;
+    .th-navigation,
+    .th-sidebar.is-collapsed .th-navigation {
         width: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .th-nav-item,
+    .th-sidebar.is-collapsed .th-nav-item {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+        flex-shrink: 0;
     }
 
     .th-nav-label {
         display: none;
+    }
+}
+
+/* Very Small Phones */
+@media (max-width: 420px) {
+    .th-sidebar,
+    .th-sidebar.is-collapsed {
+        padding: 0 8px;
+        gap: 6px;
+    }
+
+    .th-brand-name {
+        display: none;
+    }
+
+    .th-nav-item,
+    .th-sidebar.is-collapsed .th-nav-item {
+        width: 36px;
+        height: 36px;
     }
 }
