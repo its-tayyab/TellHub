@@ -8,6 +8,7 @@ import {
     stopCallRingtone,
     showCallBrowserNotification,
 } from "@/lib/socket";
+import { askMicPermissionWithPopup } from "@/lib/micPermissionPopup";
 import { SaveCallLog } from "@/actions/SaveCallLog";
 import { showAlert } from "@/lib/alert";
 import "@/styles/TellHubChat.css";
@@ -128,32 +129,6 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         }, 200);
     }, [onClose]);
 
-    async function getMicStreamSafe() {
-        if (typeof window === "undefined") {
-            throw new Error("SSR: window unavailable");
-        }
-
-        const host = window.location.hostname;
-        const isLocal = host === "localhost" || host === "127.0.0.1";
-        if (!window.isSecureContext && !isLocal) {
-            throw new Error("HTTP block: mobile par HTTPS ya localhost zaroori hai");
-        }
-
-        const mediaDevices = window.navigator && window.navigator.mediaDevices;
-        if (!mediaDevices || typeof mediaDevices.getUserMedia !== "function") {
-            throw new Error("getUserMedia unavailable is browser par");
-        }
-
-        return await mediaDevices.getUserMedia({
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-            },
-            video: false,
-        });
-    }
-
     const callEmail = callTo?.email ? callTo.email.toLowerCase().trim() : "";
     const callName = callTo?.name || callEmail;
 
@@ -182,12 +157,23 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             } catch {}
 
             try {
-                const localStream = await getMicStreamSafe();
+                const perm = await askMicPermissionWithPopup({
+                    title: "Allow Microphone for Voice Call",
+                    message: "Please allow microphone access so you can speak and be heard clearly.",
+                });
+
                 if (cancelled) {
-                    localStream.getTracks().forEach((t) => t.stop());
+                    perm?.stream?.getTracks().forEach((t) => t.stop());
                     return;
                 }
-                streamRef.current = localStream;
+
+                if (!perm.ok) {
+                    showAlert(perm.reason);
+                    stopEverything();
+                    return;
+                }
+
+                streamRef.current = perm.stream;
 
                 const peerModule = await import("peerjs");
                 const PeerClass = peerModule.default || peerModule.Peer;
@@ -226,8 +212,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                     showAlert(`Peer error: ${err?.type || err?.message || "unknown"}`);
                 });
             } catch (err) {
-                const label = `${err?.name || "Error"}: ${err?.message || "Mic failed"}`;
-                showAlert(label);
+                showAlert(`${err?.name || "Error"}: ${err?.message || "Mic failed"}`);
                 stopEverything();
             }
         }
@@ -330,8 +315,18 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                 stopCallRingtone();
             } catch {}
 
-            const stream = await getMicStreamSafe();
-            streamRef.current = stream;
+            const perm = await askMicPermissionWithPopup({
+                title: "Allow Microphone to Answer",
+                message: "Please allow microphone access to join this voice call.",
+            });
+
+            if (!perm.ok) {
+                showAlert(perm.reason);
+                stopEverything();
+                return;
+            }
+
+            streamRef.current = perm.stream;
 
             const peerModule = await import("peerjs");
             const PeerClass = peerModule.default || peerModule.Peer;
@@ -339,7 +334,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             peerRef.current = peer;
 
             peer.on("open", () => {
-                const call = peer.call(currentPeer.peerId, stream);
+                const call = peer.call(currentPeer.peerId, perm.stream);
                 callRef.current = call;
                 setStatus("connected");
 
@@ -355,8 +350,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                 stopEverything();
             });
         } catch (err) {
-            const label = `${err?.name || "Error"}: ${err?.message || "Accept failed"}`;
-            showAlert(label);
+            showAlert(`${err?.name || "Error"}: ${err?.message || "Accept failed"}`);
             stopEverything();
         }
     }
