@@ -17,7 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata = {
   title: {
     default: "TellHub - Real-Time Chat & Online Communication App",
-    template: "%s | TellHub",
+    template: "%s | TellHub", // Har sub-page ke title ke aakhir mein "| TellHub" khud lag jayega
   },
   description:
     "TellHub is a fast and secure online communication platform where you can chat, connect, and stay in touch with friends and family anytime, anywhere.",
