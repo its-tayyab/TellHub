@@ -21,6 +21,23 @@ const PEER_CONFIG = {
     },
 };
 
+function getFriendlyMicError(err) {
+    const name = err?.name || "";
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        return "Mic permission denied. Browser site settings mein mic allow karo.";
+    }
+    if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        return "Is device par koi microphone nahi mila.";
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+        return "Mic kisi aur app ne busy kiya hua hai.";
+    }
+    if (name === "SecurityError") {
+        return "Mobile mic ke liye HTTPS ya localhost zaroori hai.";
+    }
+    return err?.message || "Mic access fail ho gaya.";
+}
+
 export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
     const [status, setStatus] = useState("idle");
     const [peerInfo, setPeerInfo] = useState(null);
@@ -117,19 +134,43 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
         }, 200);
     }, [onClose]);
 
-    async function getMicStream() {
-        if (!navigator?.mediaDevices?.getUserMedia) {
-            throw new Error("Microphone needs HTTPS or localhost");
+    const requestMicStream = useCallback(async () => {
+        const nav = typeof window !== "undefined" ? window.navigator : null;
+        const isLocal =
+            typeof window !== "undefined" &&
+            (window.location.hostname === "localhost" ||
+                window.location.hostname === "127.0.0.1");
+
+        if (typeof window !== "undefined" && !window.isSecureContext && !isLocal) {
+            throw new Error("Mobile mic ke liye HTTPS ya localhost zaroori hai.");
         }
-        return navigator.mediaDevices.getUserMedia({
+
+        const getUserMediaFn =
+            nav?.mediaDevices?.getUserMedia?.bind(nav.mediaDevices) ||
+            nav?.getUserMedia?.bind(nav) ||
+            nav?.webkitGetUserMedia?.bind(nav);
+
+        if (!getUserMediaFn) {
+            throw new Error("Is browser mein microphone API available nahi hai.");
+        }
+
+        const constraints = {
             audio: {
                 echoCancellation: true,
                 noiseSuppression: true,
                 autoGainControl: true,
             },
             video: false,
+        };
+
+        if (nav?.mediaDevices?.getUserMedia) {
+            return nav.mediaDevices.getUserMedia(constraints);
+        }
+
+        return new Promise((resolve, reject) => {
+            getUserMediaFn({ audio: true, video: false }, resolve, reject);
         });
-    }
+    }, []);
 
     useEffect(() => {
         if (!callTo?.email) return;
@@ -154,7 +195,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             startCallRingtone();
 
             try {
-                const localStream = await getMicStream();
+                const localStream = await requestMicStream();
                 if (cancelled) {
                     localStream.getTracks().forEach((t) => t.stop());
                     return;
@@ -178,7 +219,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                 });
 
                 peer.on("call", (incomingCall) => {
-                    if (cancelled) return;
+                    if (cancelled || !streamRef.current) return;
                     stopCallRingtone();
                     incomingCall.answer(streamRef.current);
                     callRef.current = incomingCall;
@@ -196,7 +237,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
                 });
             } catch (err) {
                 console.error("Mic Error:", err);
-                showAlert(err?.message || "Microphone permission denied");
+                showAlert(getFriendlyMicError(err));
                 stopEverything();
             }
         }
@@ -205,11 +246,8 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
 
         return () => {
             cancelled = true;
-            if (peerInfoRef.current?.role === "caller" && status !== "idle") {
-                stopEverything();
-            }
         };
-    }, [callTo, myEmail, myName, attachRemoteStream, stopEverything]);
+    }, [callTo, myEmail, myName, requestMicStream, attachRemoteStream, stopEverything]);
 
     useEffect(() => {
         const onIncoming = ({ fromEmail, callerName, peerId }) => {
@@ -290,7 +328,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
 
         try {
             stopCallRingtone();
-            const stream = await getMicStream();
+            const stream = await requestMicStream();
             streamRef.current = stream;
 
             const { default: Peer } = await import("peerjs");
@@ -315,7 +353,7 @@ export default function SimpleVoiceCall({ myEmail, myName, callTo, onClose }) {
             });
         } catch (err) {
             console.error("Accept Call Error:", err);
-            showAlert(err?.message || "Microphone permission denied");
+            showAlert(getFriendlyMicError(err));
             stopEverything();
         }
     }
